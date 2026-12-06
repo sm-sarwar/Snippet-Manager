@@ -14,6 +14,15 @@
     padding-bottom: env(safe-area-inset-bottom, 0px)
 }
 
+:root{--t-c:#6a737d;--t-s:#0a7d3e;--t-n:#b45309;--t-k:#c026d3;--t-f:#2f6fed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--t-c:#7d8590;--t-s:#7ee787;--t-n:#ffb86b;--t-k:#ff7ad9;--t-f:#79b8ff}}
+:root[data-theme="dark"]{--t-c:#7d8590;--t-s:#7ee787;--t-n:#ffb86b;--t-k:#ff7ad9;--t-f:#79b8ff}
+.t-c{color:var(--t-c);font-style:italic}
+.t-s{color:var(--t-s)}
+.t-n{color:var(--t-n)}
+.t-k{color:var(--t-k)}
+.t-f{color:var(--t-f)}
+
 @media (prefers-color-scheme:dark) {
     :root:not([data-theme="light"]) {
         --bg: #14161a;

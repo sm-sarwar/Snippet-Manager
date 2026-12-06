@@ -280,6 +280,51 @@
       });
   }
 
+  // ---------- Syntax highlighting ----------
+  function highlight(code, lang) {
+    lang = (lang || "").toLowerCase();
+    var esc = function (s) {
+      return s
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    };
+    var KW =
+      "async|await|break|case|catch|class|const|continue|def|default|do|elif|else|export|extends|false|finally|for|from|function|if|import|in|let|new|None|null|of|pass|return|static|switch|this|throw|True|try|typeof|undefined|var|while|yield|select|insert|update|delete|where|join|create|table|set|into|values|echo|fi|then|done";
+    var cm = "\\/\\*[\\s\\S]*?\\*\\/|<!--[\\s\\S]*?-->";
+    if (/^(python|py|bash|sh|shell|yaml|yml|ruby|git)$/.test(lang))
+      cm += "|#.*";
+    else if (lang === "sql") cm += "|--.*";
+    else if (lang !== "css") cm += "|\\/\\/.*";
+    var re = new RegExp(
+      "(" +
+        cm +
+        ")" +
+        "|(\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])*'|`(?:\\\\.|[^`\\\\])*`)" +
+        "|(\\b\\d+(?:\\.\\d+)?\\b|#[0-9a-fA-F]{3,8}\\b)" +
+        "|(\\b(?:" +
+        KW +
+        ")\\b)" +
+        "|(\\b[A-Za-z_$][\\w$]*(?=\\())",
+      lang === "sql" ? "gi" : "g",
+    );
+    var out = "",
+      last = 0,
+      m;
+    while ((m = re.exec(code))) {
+      var cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : m[4] ? "k" : "f";
+      out +=
+        esc(code.slice(last, m.index)) +
+        '<span class="t-' +
+        cls +
+        '">' +
+        esc(m[0]) +
+        "</span>";
+      last = re.lastIndex;
+    }
+    return out + esc(code.slice(last));
+  }
+
   // ---------- Render ----------
   function inFolder(s) {
     if (activeFolder === "") return true;
@@ -405,7 +450,11 @@
       top.appendChild(star);
       card.appendChild(top);
       card.appendChild(el("h3", null, s.title || "Untitled"));
-      card.appendChild(el("pre", null, s.code));
+      var pre = el("pre"),
+        codeEl = el("code");
+      codeEl.innerHTML = highlight(s.code, s.lang);
+      pre.appendChild(codeEl);
+      card.appendChild(pre);
       var act = el("div", "actions");
       var cp = el("button", "primary", "Copy");
       cp.onclick = function () {
