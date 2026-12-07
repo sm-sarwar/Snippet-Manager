@@ -48,6 +48,8 @@
         tags: ["utility"],
         fav: true,
         folder: fJs.id,
+        notes:
+          "Use on search inputs so an API call does not fire on every keystroke.",
         code: "function debounce(fn, ms = 300) {\n  let t;\n  return (...args) => {\n    clearTimeout(t);\n    t = setTimeout(() => fn(...args), ms);\n  };\n}",
       },
       {
@@ -395,6 +397,8 @@
             " " +
             s.code +
             " " +
+            (s.notes || "") +
+            " " +
             (s.tags || []).join(" ") +
             " " +
             s.lang
@@ -455,6 +459,7 @@
       codeEl.innerHTML = highlight(s.code, s.lang);
       pre.appendChild(codeEl);
       card.appendChild(pre);
+      if (s.notes) card.appendChild(el("p", "note", s.notes));
       var act = el("div", "actions");
       var cp = el("button", "primary", "Copy");
       cp.onclick = function () {
@@ -510,6 +515,7 @@
     $("fLang").value = s ? s.lang : "";
     $("fTags").value = s ? (s.tags || []).join(", ") : "";
     $("fCode").value = s ? s.code : "";
+    $("fNotes").value = s ? s.notes || "" : "";
     var fs = $("fFolder");
     fs.innerHTML = "";
     var none = el("option", null, "No folder");
@@ -553,6 +559,7 @@
       tags: Array.from(new Set(tags)),
       folder: $("fFolder").value,
       code: code,
+      notes: $("fNotes").value.trim(),
       updated: Date.now(),
     };
     if (editingId) {
@@ -589,6 +596,7 @@
         fav: !!s.fav,
         folder: f ? f.name : "",
         code: s.code,
+        notes: s.notes || "",
       };
     });
     var json = JSON.stringify(
@@ -634,6 +642,7 @@
             fav: !!s.fav,
             folder: folderIdByName(s.folder),
             code: s.code,
+            notes: String(s.notes || ""),
             updated: Date.now(),
           });
           n++;
