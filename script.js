@@ -70,6 +70,16 @@
         folder: fGit.id,
         code: "git reset --soft HEAD~1",
       },
+      {
+        id: uid(),
+        title: "New branch from main",
+        lang: "git",
+        tags: ["git"],
+        fav: false,
+        folder: fGit.id,
+        notes: "Has placeholders: click Copy and fill in the values.",
+        code: "git checkout main && git pull\ngit checkout -b {{branch}}",
+      },
     ];
     save();
   }
@@ -282,6 +292,81 @@
       });
   }
 
+  // ---------- Placeholders: {{name}} ----------
+  var VKEY = "vars-v1",
+    lastVars = {},
+    varSnippet = null;
+  try {
+    lastVars = JSON.parse(localStorage.getItem(VKEY)) || {};
+  } catch (e) {}
+  var PH_SRC = "\\{\\{\\s*([A-Za-z_][\\w-]*)\\s*\\}\\}";
+
+  function placeholders(code) {
+    var out = [],
+      m,
+      re = new RegExp(PH_SRC, "g");
+    while ((m = re.exec(code))) {
+      if (out.indexOf(m[1]) < 0) out.push(m[1]);
+    }
+    return out;
+  }
+  function fillCode(code, vals) {
+    return code.replace(new RegExp(PH_SRC, "g"), function (all, name) {
+      return vals[name] ? vals[name] : all; // empty value keeps {{name}}
+    });
+  }
+  function readVars() {
+    var v = {};
+    $("varFields")
+      .querySelectorAll("input")
+      .forEach(function (i) {
+        v[i.dataset.name] = i.value;
+      });
+    return v;
+  }
+  function updatePreview() {
+    $("varPreview").textContent = fillCode(varSnippet.code, readVars());
+  }
+
+  function copyWithVars(s) {
+    var names = placeholders(s.code);
+    if (!names.length) {
+      copyText(s.code);
+      return;
+    }
+    varSnippet = s;
+    var box = $("varFields");
+    box.innerHTML = "";
+    names.forEach(function (n) {
+      var wrap = el("div"),
+        lab = el("label", null, n),
+        inp = el("input");
+      inp.dataset.name = n;
+      inp.value = lastVars[n] || "";
+      inp.oninput = updatePreview;
+      inp.onkeydown = function (e) {
+        if (e.key === "Enter") confirmVars();
+      };
+      wrap.appendChild(lab);
+      wrap.appendChild(inp);
+      box.appendChild(wrap);
+    });
+    updatePreview();
+    $("varOv").classList.add("open");
+    box.querySelector("input").focus();
+  }
+  function confirmVars() {
+    var v = readVars();
+    Object.keys(v).forEach(function (k) {
+      if (v[k]) lastVars[k] = v[k];
+    }); // remember last values
+    try {
+      localStorage.setItem(VKEY, JSON.stringify(lastVars));
+    } catch (e) {}
+    copyText(fillCode(varSnippet.code, v));
+    $("varOv").classList.remove("open");
+  }
+
   // ---------- Syntax highlighting ----------
   function highlight(code, lang) {
     lang = (lang || "").toLowerCase();
@@ -438,6 +523,15 @@
       };
       var top = el("div", "meta");
       top.appendChild(el("span", "lang", s.lang || "text"));
+      var ph = placeholders(s.code);
+      if (ph.length)
+        top.appendChild(
+          el(
+            "span",
+            "fchip",
+            "{ } " + ph.length + (ph.length > 1 ? " vars" : " var"),
+          ),
+        );
       var f = folderById(s.folder);
       if (f && activeFolder === "")
         top.appendChild(el("span", "fchip", "📁 " + f.name));
@@ -463,7 +557,7 @@
       var act = el("div", "actions");
       var cp = el("button", "primary", "Copy");
       cp.onclick = function () {
-        copyText(s.code);
+        copyWithVars(s);
       };
       var ed = el("button", null, "Edit");
       ed.onclick = function () {
@@ -658,6 +752,10 @@
   };
 
   // ---------- Events ----------
+  $("varCancel").onclick = function () {
+    $("varOv").classList.remove("open");
+  };
+  $("varCopy").onclick = confirmVars;
   $("newBtn").onclick = function () {
     openEdit(null);
   };
@@ -676,6 +774,7 @@
     if (e.key === "Escape") {
       closeEdit();
       $("ioOv").classList.remove("open");
+      $("varOv").classList.remove("open");
     }
     if (
       (e.ctrlKey || e.metaKey) &&
