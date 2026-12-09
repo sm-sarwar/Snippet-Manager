@@ -292,6 +292,42 @@
       });
   }
 
+  // ---------- Usage tracking + sorting ----------
+  function usesLabel(s) {
+    return s.uses ? "Used " + s.uses + "×" : "";
+  }
+  function bumpUse(s) {
+    s.uses = (s.uses || 0) + 1;
+    s.lastUsed = Date.now();
+    save();
+    // update the counter in place so cards don't jump around while you copy
+    document
+      .querySelectorAll('[data-uses="' + s.id + '"]')
+      .forEach(function (n) {
+        n.textContent = usesLabel(s);
+      });
+  }
+  function sorter(a, b) {
+    var mode = $("sortBy").value;
+    if (mode === "used")
+      return (
+        (b.uses || 0) - (a.uses || 0) || (b.updated || 0) - (a.updated || 0)
+      );
+    if (mode === "recent")
+      return (
+        (b.lastUsed || 0) - (a.lastUsed || 0) ||
+        (b.updated || 0) - (a.updated || 0)
+      );
+    if (mode === "newest") return (b.updated || 0) - (a.updated || 0);
+    if (mode === "az")
+      return (a.title || "")
+        .toLowerCase()
+        .localeCompare((b.title || "").toLowerCase());
+    return (
+      (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || (b.updated || 0) - (a.updated || 0)
+    ); // favorites first
+  }
+
   // ---------- Placeholders: {{name}} ----------
   var VKEY = "vars-v1",
     lastVars = {},
@@ -332,6 +368,7 @@
     var names = placeholders(s.code);
     if (!names.length) {
       copyText(s.code);
+      bumpUse(s);
       return;
     }
     varSnippet = s;
@@ -364,6 +401,7 @@
       localStorage.setItem(VKEY, JSON.stringify(lastVars));
     } catch (e) {}
     copyText(fillCode(varSnippet.code, v));
+    bumpUse(varSnippet);
     $("varOv").classList.remove("open");
   }
 
@@ -492,12 +530,7 @@
             .indexOf(q) >= 0
         );
       })
-      .sort(function (a, b) {
-        return (
-          (b.fav ? 1 : 0) - (a.fav ? 1 : 0) ||
-          (b.updated || 0) - (a.updated || 0)
-        );
-      });
+      .sort(sorter);
 
     var grid = $("grid");
     grid.innerHTML = "";
@@ -591,6 +624,9 @@
       act.appendChild(cp);
       act.appendChild(ed);
       act.appendChild(del);
+      var cnt = el("span", "uses", usesLabel(s));
+      cnt.dataset.uses = s.id;
+      act.appendChild(cnt);
       card.appendChild(act);
       grid.appendChild(card);
     });
@@ -691,6 +727,7 @@
         folder: f ? f.name : "",
         code: s.code,
         notes: s.notes || "",
+        uses: s.uses || 0,
       };
     });
     var json = JSON.stringify(
@@ -737,6 +774,7 @@
             folder: folderIdByName(s.folder),
             code: s.code,
             notes: String(s.notes || ""),
+            uses: Number(s.uses) || 0,
             updated: Date.now(),
           });
           n++;
@@ -761,6 +799,16 @@
   };
   $("cancelBtn").onclick = closeEdit;
   $("saveBtn").onclick = saveEdit;
+  try {
+    var sv = localStorage.getItem("sort-v1");
+    if (sv) $("sortBy").value = sv;
+  } catch (e) {}
+  $("sortBy").onchange = function () {
+    try {
+      localStorage.setItem("sort-v1", this.value);
+    } catch (e) {}
+    render();
+  };
   $("search").oninput = render;
   $("langFilter").onchange = render;
   $("newFolder").onkeydown = function (e) {

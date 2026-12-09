@@ -1,68 +1,140 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Snippet Manager</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>Snippets</h1>
-    <input id="search" type="search" placeholder="Search title, code, tags… (press / to focus)">
-    <select id="langFilter" style="width:auto"><option value="">All languages</option></select>
-    <button class="primary" id="newBtn">+ New</button>
-    <button id="ioBtn">Export / Import</button>
-  </header>
-  <div class="layout">
-    <aside id="sidebar">
-      <h2>Folders</h2>
-      <div id="folderList"></div>
-      <input id="newFolder" placeholder="+ New folder (Enter)" maxlength="40">
-    </aside>
-    <main>
-      <div class="chips" id="chips"></div>
-      <div class="grid" id="grid"></div>
-    </main>
-  </div>
-</div>
-
-<div class="overlay" id="editOv">
-  <div class="modal">
-    <h2 id="editTitle">New snippet</h2>
-    <div><label for="fTitle">Title</label><input id="fTitle" placeholder="e.g. Debounce function"></div>
-    <div class="row">
-      <div><label for="fLang">Language</label>
-        <input id="fLang" list="langs" placeholder="javascript">
-        <datalist id="langs"><option>javascript</option><option>html</option><option>css</option><option>python</option><option>bash</option><option>json</option><option>sql</option><option>git</option><option>text</option></datalist></div>
-      <div><label for="fTags">Tags (comma separated)</label><input id="fTags" placeholder="utility, perf"></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Snippet Manager</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>Snippets</h1>
+        <input
+          id="search"
+          type="search"
+          placeholder="Search title, code, tags… (press / to focus)"
+        />
+        <select id="langFilter" style="width: auto">
+          <option value="">All languages</option>
+        </select>
+        <select id="sortBy" style="width: auto" title="Sort snippets">
+          <option value="smart">Sort: Favorites first</option>
+          <option value="used">Sort: Most used</option>
+          <option value="recent">Sort: Recently used</option>
+          <option value="newest">Sort: Newest</option>
+          <option value="az">Sort: A–Z</option>
+        </select>
+        <button class="primary" id="newBtn">+ New</button>
+        <button id="ioBtn">Export / Import</button>
+      </header>
+      <div class="layout">
+        <aside id="sidebar">
+          <h2>Folders</h2>
+          <div id="folderList"></div>
+          <input
+            id="newFolder"
+            placeholder="+ New folder (Enter)"
+            maxlength="40"
+          />
+        </aside>
+        <main>
+          <div class="chips" id="chips"></div>
+          <div class="grid" id="grid"></div>
+        </main>
+      </div>
     </div>
-    <div><label for="fFolder">Folder</label><select id="fFolder"></select></div>
-    <div><label for="fCode">Code — use {{name}} for values you fill in when copying</label><textarea id="fCode" spellcheck="false"></textarea></div>
-    <div><label for="fNotes">Notes (optional) — when or why do you use this?</label><textarea id="fNotes" placeholder="e.g. Use on search inputs to avoid firing an API call on every keystroke"></textarea></div>
-    <div class="btns"><button id="cancelBtn">Cancel</button><button class="primary" id="saveBtn">Save (Ctrl+Enter)</button></div>
-  </div>
-</div>
 
-<div class="overlay" id="ioOv">
-  <div class="modal">
-    <h2>Export / Import</h2>
-    <p style="margin:0;color:var(--muted);font-size:13px">Export copies all snippets as JSON to your clipboard. To import, paste JSON below. Imported snippets are added to your existing ones.</p>
-    <textarea id="ioText" spellcheck="false" placeholder="Paste JSON here to import…"></textarea>
-    <div class="btns"><button id="exportBtn">Copy export</button><button class="primary" id="importBtn">Import</button><button id="ioClose">Close</button></div>
-  </div>
-</div>
-<div class="overlay" id="varOv">
-  <div class="modal">
-    <h2>Fill in values</h2>
-    <div id="varFields"></div>
-    <div><label>Preview</label><pre id="varPreview"></pre></div>
-    <div class="btns"><button id="varCancel">Cancel</button><button class="primary" id="varCopy">Copy (Enter)</button></div>
-  </div>
-</div>
-<div class="toast" id="toast"></div>
+    <div class="overlay" id="editOv">
+      <div class="modal">
+        <h2 id="editTitle">New snippet</h2>
+        <div>
+          <label for="fTitle">Title</label
+          ><input id="fTitle" placeholder="e.g. Debounce function" />
+        </div>
+        <div class="row">
+          <div>
+            <label for="fLang">Language</label>
+            <input id="fLang" list="langs" placeholder="javascript" />
+            <datalist id="langs">
+              <option>javascript</option>
+              <option>html</option>
+              <option>css</option>
+              <option>python</option>
+              <option>bash</option>
+              <option>json</option>
+              <option>sql</option>
+              <option>git</option>
+              <option>text</option>
+            </datalist>
+          </div>
+          <div>
+            <label for="fTags">Tags (comma separated)</label
+            ><input id="fTags" placeholder="utility, perf" />
+          </div>
+        </div>
+        <div>
+          <label for="fFolder">Folder</label
+          ><select id="fFolder"></select>
+        </div>
+        <div>
+          <label for="fCode"
+            >Code — use {{name}} for values you fill in when copying</label
+          ><textarea id="fCode" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <label for="fNotes"
+            >Notes (optional) — when or why do you use this?</label
+          ><textarea
+            id="fNotes"
+            placeholder="e.g. Use on search inputs to avoid firing an API call on every keystroke"
+          ></textarea>
+        </div>
+        <div class="btns">
+          <button id="cancelBtn">Cancel</button
+          ><button class="primary" id="saveBtn">Save (Ctrl+Enter)</button>
+        </div>
+      </div>
+    </div>
 
-<script src="script.js"></script>
-</body>
+    <div class="overlay" id="ioOv">
+      <div class="modal">
+        <h2>Export / Import</h2>
+        <p style="margin: 0; color: var(--muted); font-size: 13px">
+          Export copies all snippets as JSON to your clipboard. To import, paste
+          JSON below. Imported snippets are added to your existing ones.
+        </p>
+        <textarea
+          id="ioText"
+          spellcheck="false"
+          placeholder="Paste JSON here to import…"
+        ></textarea>
+        <div class="btns">
+          <button id="exportBtn">Copy export</button
+          ><button class="primary" id="importBtn">Import</button
+          ><button id="ioClose">Close</button>
+        </div>
+      </div>
+    </div>
+    <div class="overlay" id="varOv">
+      <div class="modal">
+        <h2>Fill in values</h2>
+        <div id="varFields"></div>
+        <div>
+          <label>Preview</label>
+          <pre id="varPreview"></pre>
+        </div>
+        <div class="btns">
+          <button id="varCancel">Cancel</button
+          ><button class="primary" id="varCopy">Copy (Enter)</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script src="script.js"></script>
+  </body>
 </html>
