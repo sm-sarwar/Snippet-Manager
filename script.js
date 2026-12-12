@@ -799,6 +799,29 @@
   };
   $("cancelBtn").onclick = closeEdit;
   $("saveBtn").onclick = saveEdit;
+  // ---------- Theme toggle: Auto / Light / Dark ----------
+  var THEMES = ["auto", "light", "dark"];
+  var THEME_LABEL = { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" };
+  var theme = "auto";
+  try {
+    theme = localStorage.getItem("theme-v1") || "auto";
+  } catch (e) {}
+  if (THEMES.indexOf(theme) < 0) theme = "auto";
+  function applyTheme() {
+    var root = document.documentElement;
+    if (theme === "auto") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", theme);
+    $("themeBtn").textContent = THEME_LABEL[theme];
+  }
+  $("themeBtn").onclick = function () {
+    theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];
+    try {
+      localStorage.setItem("theme-v1", theme);
+    } catch (e) {}
+    applyTheme();
+  };
+  applyTheme();
+
   try {
     var sv = localStorage.getItem("sort-v1");
     if (sv) $("sortBy").value = sv;
