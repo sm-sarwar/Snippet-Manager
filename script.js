@@ -799,6 +799,121 @@
   };
   $("cancelBtn").onclick = closeEdit;
   $("saveBtn").onclick = saveEdit;
+  // ---------- Quick copy palette (Ctrl+K) ----------
+  var palSel = 0,
+    palItems = [];
+
+  function palFind(q) {
+    q = q.trim().toLowerCase();
+    return snippets
+      .filter(function (s) {
+        return (
+          !q ||
+          (
+            s.title +
+            " " +
+            (s.tags || []).join(" ") +
+            " " +
+            s.lang +
+            " " +
+            (s.notes || "") +
+            " " +
+            s.code
+          )
+            .toLowerCase()
+            .indexOf(q) >= 0
+        );
+      })
+      .sort(function (a, b) {
+        var at = (a.title || "").toLowerCase().indexOf(q) >= 0 ? 0 : 1; // title matches first
+        var bt = (b.title || "").toLowerCase().indexOf(q) >= 0 ? 0 : 1;
+        return (
+          at - bt ||
+          (b.uses || 0) - (a.uses || 0) ||
+          (b.fav ? 1 : 0) - (a.fav ? 1 : 0)
+        );
+      })
+      .slice(0, 8);
+  }
+  function palRender() {
+    var box = $("palList");
+    box.innerHTML = "";
+    if (!palItems.length) {
+      box.appendChild(el("div", "empty", "No match"));
+      return;
+    }
+    palItems.forEach(function (s, i) {
+      var b = el("button", "pal-item" + (i === palSel ? " sel" : ""));
+      b.appendChild(el("span", "lang", s.lang || "text"));
+      b.appendChild(
+        el("span", "pal-title", (s.fav ? "★ " : "") + (s.title || "Untitled")),
+      );
+      b.appendChild(el("span", "pal-sub", (s.code || "").split("\n")[0]));
+      b.onmouseenter = function () {
+        palSel = i;
+        palMark();
+      };
+      b.onclick = function () {
+        palChoose(i);
+      };
+      box.appendChild(b);
+    });
+  }
+  function palMark() {
+    Array.prototype.forEach.call($("palList").children, function (n, i) {
+      n.classList.toggle("sel", i === palSel);
+    });
+  }
+  function palUpdate() {
+    palItems = palFind($("palInput").value);
+    palSel = 0;
+    palRender();
+  }
+  function openPal() {
+    $("palInput").value = "";
+    palUpdate();
+    $("palOv").classList.add("open");
+    $("palInput").focus();
+  }
+  function closePal() {
+    $("palOv").classList.remove("open");
+  }
+  function palChoose(i) {
+    var s = palItems[i];
+    if (!s) return;
+    closePal();
+    copyWithVars(s); // asks for {{placeholders}} if the snippet has any
+  }
+  $("palBtn").onclick = openPal;
+  $("palInput").oninput = palUpdate;
+  $("palInput").onkeydown = function (e) {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      if (palItems.length) {
+        palSel = (palSel + 1) % palItems.length;
+        palMark();
+        scrollSel();
+      }
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      if (palItems.length) {
+        palSel = (palSel - 1 + palItems.length) % palItems.length;
+        palMark();
+        scrollSel();
+      }
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      palChoose(palSel);
+    }
+  };
+  function scrollSel() {
+    var n = $("palList").children[palSel];
+    if (n && n.scrollIntoView) n.scrollIntoView({ block: "nearest" });
+  }
+  $("palOv").onmousedown = function (e) {
+    if (e.target === this) closePal();
+  };
+
   // ---------- Theme toggle: Auto / Light / Dark ----------
   var THEMES = ["auto", "light", "dark"];
   var THEME_LABEL = { auto: "🌓 Auto", light: "☀️ Light", dark: "🌙 Dark" };
@@ -846,6 +961,12 @@
       closeEdit();
       $("ioOv").classList.remove("open");
       $("varOv").classList.remove("open");
+      closePal();
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openPal();
+      return;
     }
     if (
       (e.ctrlKey || e.metaKey) &&

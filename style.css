@@ -475,3 +475,51 @@ main {
   margin-left: auto;
   white-space: nowrap;
 }
+
+.overlay.top {
+  align-items: flex-start;
+  padding-top: max(12vh, env(safe-area-inset-top, 0px));
+}
+.pal {
+  gap: 8px;
+}
+#palList {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 50vh;
+  overflow: auto;
+}
+.pal-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: none;
+  width: 100%;
+}
+.pal-item.sel {
+  background: var(--code-bg);
+  border-color: var(--accent);
+}
+.pal-title {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pal-sub {
+  color: var(--muted);
+  font:
+    12px ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    Consolas,
+    monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
