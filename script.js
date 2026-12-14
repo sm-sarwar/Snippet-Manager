@@ -596,6 +596,10 @@
       ed.onclick = function () {
         openEdit(s.id);
       };
+      var dup = el("button", null, "Duplicate");
+      dup.onclick = function () {
+        duplicateSnippet(s);
+      };
       var del = el(
         "button",
         "danger",
@@ -623,6 +627,7 @@
       };
       act.appendChild(cp);
       act.appendChild(ed);
+      act.appendChild(dup);
       act.appendChild(del);
       var cnt = el("span", "uses", usesLabel(s));
       cnt.dataset.uses = s.id;
@@ -630,6 +635,28 @@
       card.appendChild(act);
       grid.appendChild(card);
     });
+  }
+
+  // ---------- Duplicate ----------
+  function duplicateSnippet(s) {
+    var copy = {
+      id: uid(),
+      title: (s.title || "Untitled") + " (copy)",
+      lang: s.lang,
+      tags: (s.tags || []).slice(),
+      folder: s.folder || "",
+      code: s.code,
+      notes: s.notes || "",
+      fav: false,
+      uses: 0,
+      lastUsed: 0,
+      updated: Date.now(),
+    };
+    snippets.unshift(copy);
+    save();
+    render();
+    openEdit(copy.id); // open it right away so you can tweak the copy
+    toast("Duplicated — edit the copy");
   }
 
   // ---------- Editor ----------
