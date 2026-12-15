@@ -8,10 +8,111 @@
     />
     <title>Snippet Manager</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="home.css" />
   </head>
   <body>
+    <!-- ================= HOME PAGE ================= -->
+    <section id="home">
+      <div class="blob b1"></div>
+      <div class="blob b2"></div>
+      <div class="blob b3"></div>
+
+      <div class="hero">
+        <div>
+          <span class="badge">Your personal code vault</span>
+          <h1 class="title">
+            Keep every <span class="grad">snippet</span> one click away.
+          </h1>
+          <p class="lead">
+            Snippet Manager keeps your useful code, commands and notes in one
+            place, organized with folders, tags, search and placeholders.
+            Everything is stored right in your browser.
+          </p>
+          <div class="cta">
+            <button class="primary locked" id="enterBtn">
+              &#128274; Get Started
+            </button>
+          </div>
+          <div class="hintline" id="hintline"></div>
+        </div>
+
+        <div class="codecard">
+          <div class="bar">
+            <span class="dot r"></span><span class="dot y"></span
+            ><span class="dot g" id="dotG"></span>
+            <span style="margin-left: 8px">vault.js</span>
+          </div>
+          <pre><code id="typed"></code><span class="caret"></span></pre>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="feat">
+          <div class="ic">&#128193;</div>
+          <h3>Folders &amp; Tags</h3>
+          <p>Drag and drop snippets into folders and filter by tag.</p>
+        </div>
+        <div class="feat">
+          <div class="ic">{ }</div>
+          <h3>Placeholders</h3>
+          <p>Use {{name}} in code and fill in values when you copy.</p>
+        </div>
+        <div class="feat">
+          <div class="ic">&#9889;</div>
+          <h3>Quick copy</h3>
+          <p>Press Ctrl+K to find and copy any snippet instantly.</p>
+        </div>
+        <div class="feat">
+          <div class="ic">&#128203;</div>
+          <h3>Paste to save</h3>
+          <p>Press Ctrl+V to create a snippet with the language detected.</p>
+        </div>
+        <div class="feat">
+          <div class="ic">&#127763;</div>
+          <h3>Light / Dark</h3>
+          <p>Switch between Auto, Light and Dark themes.</p>
+        </div>
+        <div class="feat">
+          <div class="ic">&#128190;</div>
+          <h3>Export / Import</h3>
+          <p>Back up everything as JSON and restore it any time.</p>
+        </div>
+      </div>
+
+      <div class="home-foot">
+        No server, no account. Your snippets never leave your browser.
+      </div>
+    </section>
+
+    <!-- puzzle modal -->
+    <div class="pz-ov" id="pzOv">
+      <div class="pz">
+        <div id="pzMain" style="display: contents">
+          <h2 id="pzTitle"></h2>
+          <div class="steps" id="pzSteps"></div>
+          <pre id="pzCode"></pre>
+          <div class="row2">
+            <input id="pzAns" placeholder="Type the output..." autocomplete="off" />
+            <button class="primary" id="pzCheck">Check</button>
+          </div>
+          <div class="msg" id="pzMsg"></div>
+          <div class="btns"><button id="pzClose">Close</button></div>
+        </div>
+        <div id="pzWin" class="win" style="display: none">
+          <div class="big">&#127881;</div>
+          <h2>Unlocked!</h2>
+          <p style="color: var(--muted)">
+            You solved every level. Snippet Manager is now open.
+          </p>
+          <button class="primary" id="pzEnter">Open Snippets</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= APP ================= -->
     <div class="wrap">
       <header>
+        <button id="homeBtn" title="Back to home">&#127968; Home</button>
         <h1>Snippets</h1>
         <input
           id="search"
@@ -158,6 +259,7 @@
     </div>
     <div class="toast" id="toast"></div>
 
+    <script src="home.js"></script>
     <script src="script.js"></script>
   </body>
 </html>
