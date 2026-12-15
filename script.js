@@ -735,6 +735,111 @@
     toast("Saved ✓");
   }
 
+  // ---------- Quick add from clipboard ----------
+  function detectLang(text) {
+    var s = text.trim();
+    if (/^[\[{][\s\S]*[\]}]$/.test(s)) {
+      try {
+        JSON.parse(s);
+        return "json";
+      } catch (e) {}
+    }
+    if (
+      /^<!doctype html|<html[\s>]|<\/(div|p|span|body|head|ul|li|a|section|h[1-6])>|<(div|span|p|ul|li|section|img|input|button|form|table)[\s>\/]/i.test(
+        s,
+      )
+    )
+      return "html";
+    if (/^\s*git\s/m.test(s)) return "git";
+    if (
+      /^\s*(select|insert\s+into|update|delete\s+from|create\s+table|alter\s+table|with)\b[\s\S]*\b(from|into|set|table|values)\b/i.test(
+        s,
+      )
+    )
+      return "sql";
+    if (
+      /^\s*def \w+\(.*\):|^\s*from [\w.]+ import|^\s*print\(|^\s*elif\b|^\s*class \w+(\(.*\))?:\s*$|^\s*import \w+(\.\w+)*\s*$/m.test(
+        s,
+      ) &&
+      !/[;{]\s*$/m.test(s)
+    )
+      return "python";
+    if (
+      /\b(const|let|var|function|console\.|require\(|module\.exports|document\.|window\.)\b|=>|^\s*import .+ from |^\s*export /m.test(
+        s,
+      )
+    )
+      return "javascript";
+    if (/[^{}]*\{\s*[\w-]+\s*:[^}]*\}/.test(s)) return "css";
+    if (
+      /^\s*(\$ |sudo |cd |ls\b|mkdir |rm |cp |mv |curl |wget |chmod |cat |echo |export |npm |npx |yarn |pnpm |docker |pip |brew |apt)/m.test(
+        s,
+      )
+    )
+      return "bash";
+    return "text";
+  }
+  function guessTitle(code) {
+    var cut = function (t) {
+      return t.length > 50 ? t.slice(0, 47) + "…" : t;
+    };
+    var lines = code
+      .split("\n")
+      .map(function (l) {
+        return l.trim();
+      })
+      .filter(Boolean);
+    if (!lines.length) return "";
+    var m = lines[0].match(
+      /^(?:\/\/+|#+(?=\s)|--(?=\s)|\/\*+|<!--)\s*(.+?)\s*(?:\*\/|-->)?$/,
+    );
+    if (m && lines.length > 1) return cut(m[1]);
+    m =
+      code.match(/(?:function\s+|def\s+|class\s+)([A-Za-z_$][\w$]*)/) ||
+      code.match(/(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=/);
+    if (m) return m[1];
+    return cut(lines[0]);
+  }
+
+  function openFromClipboard(text) {
+    if (!text || !text.trim()) {
+      toast("Clipboard is empty");
+      return;
+    }
+    openEdit(null);
+    var lang = detectLang(text);
+    $("fCode").value = text.replace(/\s+$/, "");
+    $("fLang").value = lang;
+    $("fTitle").value = guessTitle(text);
+    toast("Pasted · detected: " + lang);
+    $("fTitle").focus();
+    $("fTitle").select();
+  }
+  $("pasteBtn").onclick = function () {
+    if (document.querySelector(".overlay.open")) return;
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      navigator.clipboard.readText().then(openFromClipboard, function () {
+        toast(
+          "Browser blocked clipboard access — press Ctrl+V on the page instead",
+        );
+      });
+    } else toast("Press Ctrl+V on the page instead");
+  };
+  // Ctrl+V anywhere (outside inputs) creates a snippet from what you pasted
+  document.addEventListener("paste", function (e) {
+    var t = e.target;
+    if (
+      t &&
+      (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)
+    )
+      return;
+    if (document.querySelector(".overlay.open")) return;
+    var text = e.clipboardData ? e.clipboardData.getData("text") : "";
+    if (!text || !text.trim()) return;
+    e.preventDefault();
+    openFromClipboard(text);
+  });
+
   // ---------- Export / import ----------
   $("ioBtn").onclick = function () {
     $("ioText").value = "";
